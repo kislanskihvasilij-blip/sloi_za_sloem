@@ -15,3 +15,6 @@ Netlify Free допускает коммерческие проекты в пр�
 node tools/check.mjs
 node tools/build.mjs
 Для браузерной проверки (изолированный локальный HTTP-сервер): python tools/browser_check.py (Playwright и Chrome).
+
+## Vercel
+Для импортированного репозитория подготовлен vercel.json: сборка node tools/build.mjs, итоговый каталог dist, заголовки безопасности и перенаправление старого /site/index.html. При production-сборке canonical и sitemap используют VERCEL_PROJECT_PRODUCTION_URL либо подтверждённый адрес sloizasloem.vercel.app. Для другого домена задайте SITE_URL (Production). Vercel Hobby только для некоммерческих проектов: https://vercel.com/pricing.

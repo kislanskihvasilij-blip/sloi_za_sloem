@@ -29,7 +29,7 @@ with sync_playwright() as p:
         page.on('pageerror',lambda error:errors.append(str(error)))
         page.on('response',lambda r:bad.append(str(r.status)+' '+r.url) if r.status>=400 else None)
         page.goto(url,wait_until='networkidle')
-        assert page.title().startswith('Слой за слоем')
+        assert 'Слой за слоем' in page.title() and 'Краснодаре' in page.title()
         assert page.locator('h1').count()==1
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), f'overflow {width}'
         for img in page.locator('img').all():
