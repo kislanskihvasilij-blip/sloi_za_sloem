@@ -1,0 +1,20 @@
+import fs from 'node:fs'; import path from 'node:path'; import assert from 'node:assert/strict';
+const root=new URL('../site/',import.meta.url);
+const html=fs.readFileSync(new URL('index.html',root),'utf8');
+const css=fs.readFileSync(new URL('styles.css',root),'utf8');
+const js=fs.readFileSync(new URL('app.js',root),'utf8');
+const hdr=fs.readFileSync(new URL('_headers',root),'utf8');
+assert.equal((html.match(/<h1\b/g)||[]).length,1);
+assert.ok(html.includes('lang="ru"') && html.includes('name="viewport"') && html.includes('name="description"'));
+const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);
+assert.equal(new Set(ids).size,ids.length);
+for(const a of html.matchAll(/href="#([^"]+)"/g))assert.ok(ids.includes(a[1]),a[1]);
+for(const l of html.matchAll(/<label for="([^"]+)"/g))assert.ok(ids.includes(l[1]),l[1]);
+for(const a of html.matchAll(/(?:src|srcset|href)="([^"]+)"/g)){const v=a[1];if(!v.startsWith('#')&&!v.startsWith('http'))assert.ok(fs.existsSync(new URL(v,root)),v);}
+assert.ok([...html.matchAll(/<a[^>]*target="_blank"[^>]*>/g)].every(x=>x[0].includes('rel="noopener noreferrer"')));
+assert.ok(!/https?:\/\//.test(js)&& !/fetch\(|localStorage|innerHTML|eval\(/.test(js));
+assert.ok(hdr.includes("connect-src 'none'")&&hdr.includes("form-action 'none'")&&hdr.includes("object-src 'none'"));
+assert.ok(css.includes('@media(max-width:680px)')&&css.includes('prefers-reduced-motion'));
+assert.ok(html.includes('4 AA')&&html.includes('4 AAA')&&html.includes('102 мм')&&html.includes('3D-визуализация'));
+assert.ok(html.includes('https://vk.ru/club244626015')&&html.includes('https://max.ru/u/f9LHodD0cOI9589jqY76bFRSaPPkosjoE7GcbVjQLxqnlvlsxVHP6u1AeuU'));
+console.log('PASS: структура, якоря, поля, локальные ресурсы, ссылки, CSP, responsive, факты каталога');

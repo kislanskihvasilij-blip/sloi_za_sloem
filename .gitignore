@@ -1,0 +1,13 @@
+.local/
+node_modules/
+.env*
+.DS_Store
+Thumbs.db
+.claude-flow/
+.swarm/
+.ruflo/
+*.log
+*.3mf
+*.stl
+__pycache__/
+dist/
