@@ -14,7 +14,8 @@ for(const a of html.matchAll(/(?:src|srcset|href)="([^"]+)"/g)){const v=a[1];if(
 assert.ok([...html.matchAll(/<a[^>]*target="_blank"[^>]*>/g)].every(x=>x[0].includes('rel="noopener noreferrer"')));
 assert.ok(!/https?:\/\//.test(js)&& !/fetch\(|localStorage|innerHTML|eval\(/.test(js));
 assert.ok(hdr.includes("connect-src 'none'")&&hdr.includes("form-action 'none'")&&hdr.includes("object-src 'none'"));
-assert.ok(css.includes('@media(max-width:680px)')&&css.includes('prefers-reduced-motion'));
+assert.ok(css.includes('@media(max-width:760px)')&&css.includes('prefers-reduced-motion'));
+assert.ok(!html.includes('01 / КАТАЛОГ') && html.includes('ПРИМЕРЫ, НЕ КАТАЛОГ') && html.includes('Свой проект / другие размеры'));
 assert.ok(html.includes('4 AA')&&html.includes('4 AAA')&&html.includes('102 мм')&&html.includes('3D-визуализация'));
 assert.ok(html.includes('https://vk.ru/club244626015')&&html.includes('https://max.ru/u/f9LHodD0cOI9589jqY76bFRSaPPkosjoE7GcbVjQLxqnlvlsxVHP6u1AeuU'));
-console.log('PASS: структура, якоря, поля, локальные ресурсы, ссылки, CSP, responsive, факты каталога');
+console.log('PASS: структура, якоря, поля, локальные ресурсы, ссылки, CSP, responsive, факты примеров');

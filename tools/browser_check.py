@@ -33,12 +33,26 @@ with sync_playwright() as p:
         assert page.locator('h1').count()==1
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), f'overflow {width}'
         for img in page.locator('img').all():
+            if not img.is_visible(): continue
             img.scroll_into_view_if_needed()
             img.evaluate('(i)=>i.decode()')
-        page.evaluate('window.scrollTo(0,0)')
+        page.evaluate('window.scrollTo({top:0,behavior:"instant"})')
+        page.wait_for_timeout(1150)
+        page.screenshot(path=str(out/f'hero-{width}.png'))
         page.screenshot(path=str(out/f'landing-{width}.png'),full_page=True)
-        assert page.locator('img').evaluate_all('(imgs)=>imgs.every(i => i.complete && i.naturalWidth > 0)'), 'missing image'
-        page.locator('.product-select').nth(1).click()
+        assert page.locator('img').evaluate_all('(imgs)=>imgs.filter(i => i.getClientRects().length && getComputedStyle(i).display !== "none").every(i => i.complete && i.naturalWidth > 0)'), 'missing image'
+        assert page.locator('#product').input_value() == 'Свой проект / другие размеры'
+        if width > 760:
+            for i in range(3):
+                page.locator(f'[data-beat="{i}"]').evaluate("(el)=>el.scrollIntoView({block:'center',behavior:'instant'})")
+                page.locator(f'[data-scene="{i}"].active').wait_for(state="attached",timeout=5000)
+            page.wait_for_timeout(900)
+            page.screenshot(path=str(out/f'chapter-{width}.png'))
+        else:
+            assert page.locator('.mobile-scene:visible').count() == 3
+        page.locator('.cap-link').first.click()
+        assert page.locator('#product').input_value() == 'Деталь или крепление'
+        page.locator('.example .product-select').nth(1).click()
         assert 'Орбита' in page.locator('#product').input_value()
         page.locator('#quantity').fill('2')
         page.locator('#color').select_option('Графитовый')
