@@ -32,12 +32,34 @@ with sync_playwright() as p:
         assert 'Слой за слоем' in page.title() and 'Краснодаре' in page.title()
         assert page.locator('h1').count()==1
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), f'overflow {width}'
+        assert page.locator('.manga-panel-active').count()==1
+        if width==1440:
+            page.reload(wait_until='domcontentloaded')
+            page.wait_for_timeout(470)
+            page.screenshot(path=str(out/'print-motion-1440.png'))
+            assert page.locator('.print-layer').count()>0
+            assert all(page.locator('.print-layer').evaluate_all('(es)=>es.map(e=>getComputedStyle(e).clipPath!=="none")'))
+        assert page.locator('.print-line').count()==2
+        page.locator('.print-layer').first.wait_for(state='detached',timeout=4500)
+        coords=page.locator('.print-line').evaluate_all("(a)=>a.map(e=>({x:e.getBoundingClientRect().x,w:e.getBoundingClientRect().width,scroll:e.scrollWidth}))")
+        assert abs(coords[0]['x']-coords[1]['x'])<=1,coords
+        assert all(c['scroll'] <= c['w']+1 for c in coords),coords
+        for i in [1,2,0]:
+            page.locator(f'[data-manga-go="{i}"]').click()
+            assert page.locator(f'[data-manga-panel="{i}"]').evaluate("(el)=>el.classList.contains('manga-panel-active')")
+        if width >= 1000 and height >= 780:
+            page.locator('#manga-track').evaluate("(el)=>{const s=el.querySelector('.manga-stage');window.scrollTo({top:window.scrollY+el.getBoundingClientRect().top-91+(el.offsetHeight-s.offsetHeight)*.50,behavior:'instant'})}")
+            page.locator('[data-manga-panel="1"].manga-panel-active').wait_for(state="attached",timeout=5000)
+            page.wait_for_timeout(1000)
+            page.screenshot(path=str(out/f'manga-mid-{width}.png'))
+            page.evaluate("window.scrollTo({top:0,behavior:'instant'})")
+            page.locator('[data-manga-panel="0"].manga-panel-active').wait_for(state="attached",timeout=5000)
         for img in page.locator('img').all():
             if not img.is_visible(): continue
             img.scroll_into_view_if_needed()
             img.evaluate('(i)=>i.decode()')
         page.evaluate('window.scrollTo({top:0,behavior:"instant"})')
-        page.wait_for_timeout(1150)
+        page.wait_for_timeout(1500)
         page.screenshot(path=str(out/f'hero-{width}.png'))
         page.screenshot(path=str(out/f'landing-{width}.png'),full_page=True)
         assert page.locator('img').evaluate_all('(imgs)=>imgs.filter(i => i.getClientRects().length && getComputedStyle(i).display !== "none").every(i => i.complete && i.naturalWidth > 0)'), 'missing image'
@@ -71,6 +93,15 @@ with sync_playwright() as p:
         assert not bad,bad
         report.append({'viewport':f'{width}x{height}','status':'PASS','errors':errors,'bad_responses':bad})
         context.close()
+    reduced=browser.new_context(viewport={'width':390,'height':844},reduced_motion='reduce')
+    p0=reduced.new_page()
+    p0.goto(url,wait_until='networkidle')
+    assert p0.locator('.print-layer').count()==0
+    assert p0.locator('#hero-title').is_visible()
+    p0.locator('[data-manga-go="1"]').click()
+    assert p0.locator('[data-manga-panel="1"].manga-panel-active').count()==1
+    reduced.close()
+    report.append({'reduced_motion':'PASS'})
     browser.close()
 server.shutdown()
 print(json.dumps(report,ensure_ascii=False))

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="760" viewBox="0 0 1000 760"><defs><pattern id="tone" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.9" fill="#172623"/></pattern><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V7M4 0V7" stroke="#172623" stroke-width="1"/></pattern><pattern id="strata" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 1H9M0 5H9" stroke="#6e291c" stroke-width="1"/></pattern></defs><rect width="1000" height="760" fill="#f3ead7"/><path d="M0 0h1000v136L760 96 244 112 0 218Z" fill="#172623"/><path d="M0 212L252 119 760 104 1000 142V232L0 373Z" fill="url(#hatch)"/>
+<g fill="none" stroke="#172623" stroke-linecap="round"><path d="M0 238L326 340M0 284L295 365M0 332L257 385M0 372L234 405M1000 228L674 341M1000 278L708 365M1000 329L740 386M1000 383L763 408" stroke-width="3.6"/><path d="M0 425L225 434M1000 425L775 434M0 454L158 462M1000 454L840 462" stroke-width="1.5"/></g>
+<path d="M90 554L480 410 920 556 529 711Z" fill="#d2c5ad" stroke="#172623" stroke-width="6"/><path d="M90 554L529 711 920 556V590L530 749 90 590Z" fill="url(#hatch)" stroke="#172623" stroke-width="5"/>
+<path d="M160 555L480 439 849 558 527 684Z" fill="url(#tone)" stroke="#172623" stroke-width="3"/>
+<path d="M280 532L480 457 700 533 502 610Z" fill="#ca5633" stroke="#172623" stroke-width="5"/>
+<path d="M280 532V574L502 653 700 575V533L502 610Z" fill="#a63720" stroke="#172623" stroke-width="5"/>
+<path d="M284 537V571L502 650 696 574V538L502 614Z" fill="url(#strata)"/>
+<path d="M307 541L502 613 673 546M307 549L502 621 673 554M307 557L502 629 673 562M307 565L502 637 673 570" stroke="#e18a5d" stroke-width="2.5" fill="none"/>
+<path d="M307 530L480 467 671 533 501 599Z" fill="#e18a5d" stroke="#172623" stroke-width="3"/><path d="M351 532L480 485 628 534 500 581Z" fill="#172623" stroke="#172623" stroke-width="4"/><path d="M373 532L480 493 607 535 500 572Z" fill="url(#tone)"/>
+<!-- giant nozzle -->
+<path d="M311 35L630 0 751 102 435 153Z" fill="#c7baa1" stroke="#172623" stroke-width="8"/><path d="M311 35V220L435 313V153Z" fill="#172623" stroke="#172623" stroke-width="8"/><path d="M435 153L751 102V280L435 333Z" fill="#c7baa1" stroke="#172623" stroke-width="8"/><path d="M449 164L737 117V268L449 316Z" fill="url(#hatch)"/>
+<path d="M335 68V202L410 258V126Z" fill="none" stroke="#f3ead7" stroke-width="3"/>
+<ellipse cx="592" cy="218" rx="70" ry="74" transform="rotate(-10 592 218)" fill="#172623" stroke="#f3ead7" stroke-width="3"/><ellipse cx="592" cy="218" rx="54" ry="58" fill="#e7d9be" stroke="#172623" stroke-width="5"/>
+<path d="M592 160V276M538 218H646M553 178L631 258M631 178L553 258" stroke="#172623" stroke-width="5"/>
+<path d="M472 331L613 306 587 363 548 405 519 410 481 371Z" fill="#172623" stroke="#172623" stroke-width="6"/>
+<path d="M500 364L573 350 548 396 522 403Z" fill="#e7d9be" stroke="#172623" stroke-width="4"/><path d="M534 407C533 434 540 444 530 475" fill="none" stroke="#a63720" stroke-width="8" stroke-linecap="round"/>
+<path d="M483 415L451 397M471 435L410 427M566 421L603 394M574 441L637 431" fill="none" stroke="#172623" stroke-width="4"/>
+<path d="M30 30h130M30 30v130M970 30H840M970 30v130M30 730H160M30 730V600M970 730H840M970 730V600" fill="none" stroke="#172623" stroke-width="6"/></svg>

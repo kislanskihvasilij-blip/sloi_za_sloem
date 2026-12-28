@@ -51,3 +51,68 @@ if(!reduced.matches && 'IntersectionObserver' in window){
   updateChapter();
   reduced.addEventListener('change',()=>{if(reduced.matches){document.documentElement.classList.remove('js-motion');observer.disconnect()}});
 }
+
+// Manga opening: normal document scrolling, no wheel interception or external assets.
+{
+  const track=document.querySelector('#manga-track');
+  const stage=track?.querySelector('.manga-stage');
+  const frame=track?.querySelector('.manga-frame');
+  const panels=[...document.querySelectorAll('[data-manga-panel]')];
+  const controls=[...document.querySelectorAll('[data-manga-go]')];
+  const counter=document.querySelector('#manga-counter');
+  if(track && stage && frame && counter && panels.length===3){
+    track.classList.add('manga-interactive');
+    const chapter=track.querySelector('.manga-chapter .mono'); const noteIndex=track.querySelector('.manga-note .mono');
+    let current=0,queued=false,lastAuto=-1;
+    const show=(index)=>{
+      if(index<0||index>=panels.length)return;
+      current=index;
+      panels.forEach((p,i)=>{p.classList.toggle('manga-panel-active',i===index);p.setAttribute('aria-hidden',String(i!==index))});
+      controls.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+      frame.dataset.frame=String(index);
+      const n=String(index+1).padStart(2,'0');
+      counter.textContent='КАДР '+n+' / 03';
+      if(chapter)chapter.textContent='ГЛАВА '+n;
+      if(noteIndex)noteIndex.textContent=n+' / 03';
+    };
+    show(0);
+    controls.forEach((b,i)=>b.addEventListener('click',()=>show(i)));
+    function updateManga(){
+      queued=false;
+      if(reduced.matches||!matchMedia('(min-width:1000px) and (min-height:780px)').matches)return;
+      const travel=track.offsetHeight-stage.offsetHeight;
+      if(travel<=0)return;
+      const p=Math.min(1,Math.max(0,(91-track.getBoundingClientRect().top)/travel));
+      const next=p<.28?0:p<.65?1:2;
+      if(next!==lastAuto){lastAuto=next;if(next!==current)show(next)}
+    }
+    function queueManga(){if(!queued){queued=true;requestAnimationFrame(updateManga)}}
+    addEventListener('scroll',queueManga,{passive:true});
+    addEventListener('resize',queueManga,{passive:true});
+    updateManga();
+  }
+  // Each line is a physical stack of clipped text bands. They land bottom first.
+  if(!reduced.matches && CSS.supports('clip-path','inset(0)')){
+    const lines=[...document.querySelectorAll('.print-line')];
+    const slices=14;
+    lines.forEach((line,lineIndex)=>{
+      const original=line.querySelector('.print-original');
+      if(!original)return;
+      const frag=document.createDocumentFragment();
+      for(let i=0;i<slices;i++){
+        const s=document.createElement('span');
+        s.className='print-layer';s.setAttribute('aria-hidden','true');
+        s.textContent=original.textContent;
+        s.style.setProperty('--slice-top',(100*i/slices).toFixed(3)+'%');
+        s.style.setProperty('--slice-bottom',(100*(slices-i-1)/slices).toFixed(3)+'%');
+        s.style.setProperty('--slice-delay',(.04+lineIndex*.30+(slices-i-1)*.067).toFixed(3)+'s');
+        frag.appendChild(s);
+      }
+      line.appendChild(frag);line.classList.add('printing');
+      const finish=()=>{line.classList.remove('printing');line.querySelectorAll('.print-layer').forEach(el=>el.remove())};
+      line.querySelector('.print-layer')?.addEventListener('animationend',finish,{once:true});
+      setTimeout(finish,2300);
+      reduced.addEventListener('change',()=>{if(reduced.matches)finish()});
+    });
+  }
+}
